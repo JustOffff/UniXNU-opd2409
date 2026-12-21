@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.cache/
+out/
+
+# Stock images pulled off the device are evidence, not source. Keep the small
+# text records under sysinfo/ tracked and reproduce the binaries from the OTA:
+# zip -> payload_dumper -> dtbo.img / uefi.img / live.dtb.
+sysinfo/*.img
+sysinfo/*.dtb
+*.qkdownloading
