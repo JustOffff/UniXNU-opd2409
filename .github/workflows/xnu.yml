@@ -39,7 +39,15 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15
+    # macos-13 is the Intel (x64) image. The XNU build here is a cross-compile
+    # (ARCH_CONFIGS=ARM64, object dir DEVELOPMENT_ARM64_BCM2837), so the host
+    # architecture does not matter; the accelerator is just faster. The Apple
+    # Silicon image (macos-15 / macos-14 arm64) is capacity-constrained on
+    # public repositories and the first run here never got a runner at all:
+    #   "The job was not acquired by Runner of type hosted"
+    # Switch back to macos-15 once a run actually starts queueing forever on
+    # macos-13, or if a step turns out to need an arm64 host tool.
+    runs-on: macos-13
     timeout-minutes: 360
     defaults:
       run:
