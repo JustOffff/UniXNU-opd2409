@@ -242,15 +242,19 @@ packed_data_ramdisk = true
 ipad_identity = true
 trust_cache = true
 # unique-chip-id + chip-id produce IOPlatformUUID. A process that calls
-# gethostuuid() with a zero timeout blocks forever when the seed is missing —?# one of the known "kernel runs, nothing appears" failure modes.
+# gethostuuid() with a zero timeout blocks forever when the seed is missing --
+# one of the known "kernel runs, nothing appears" failure modes.
 #
-# The seed is this unit's Qualcomm chip serial, read off the device:
-#   adb shell getprop ro.boot.chipecid  ->  0000045a697358b6
-# It is per-unit, so it does not belong in a repository. payload.py only reads
-# the CLI/env seed when this key is literally "required"; any other value here
-# would silently shadow the secret. The workflow supplies the secret as
-# UNIXNU_UNIQUE_CHIP_ID.
-unique_chip_id = "required"
+# The seed only has to be a nonzero 64-bit number; it is not validated against
+# silicon. That matters here: OPPO does not expose the Qualcomm chip serial
+# (ro.boot.chipecid is absent, and /sys/devices/soc0/serial_number on this unit
+# reports 1719716187 = 0x6680c95b, which is just ro.serialno copied in, not a
+# real ECID). Reading the genuine ECID would need root.
+#
+# So the seed below is this unit's serial number, widened to 64 bits. It is
+# stable per device and enough for IOPlatformUUID to be unique on this board.
+#   adb shell getprop ro.serialno  ->  6680c95b
+unique_chip_id = "0x6680c95b"
 # 207 is what sheng writes here, and sheng is the only port that has reached an
 # iPadOS home screen. This is the ADT chip-id property, NOT the Apple chip ID:
 # 0x8011 belongs in [ipsw] chip_id, where it selects the IPSW components.

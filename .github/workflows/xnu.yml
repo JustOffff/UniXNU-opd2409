@@ -22,12 +22,20 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The per-unit platform seed. `unique-chip-id` and `chip-id` produce
-  # IOPlatformUUID; without the seed a process calling gethostuuid() with a
-  # zero timeout waits forever, which looks like a dead kernel.
-  # board.toml carries unique_chip_id = "required", so payload.py refuses to
-  # build when this is empty rather than silently emitting a seedless ADT.
-  UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+  # The platform seed that feeds IOPlatformUUID. payload.py reads it from this
+  # variable or from the global --unique-chip-id flag; it never reads the
+  # [payload.adt] unique_chip_id key in board.toml, so the variable has to be
+  # set (or passed on the command line below).
+  #
+  # This is this unit's serial number widened to 64 bits. It only needs to be a
+  # nonzero 64-bit number for IOPlatformUUID to be stable and unique per board;
+  # it is not checked against silicon. OPPO does not expose the real Qualcomm
+  # ECID anyway (no ro.boot.chipecid, and soc0/serial_number just repeats
+  # ro.serialno).
+  #
+  # Overriding: set a repository secret named UNIXNU_UNIQUE_CHIP_ID and it wins,
+  # so the same workflow can build for another unit without editing this file.
+  UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID || '0x6680c95b' }}
 
 jobs:
   build:
